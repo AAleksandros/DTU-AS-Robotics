@@ -1,7 +1,7 @@
 """Problem 11a: find the "hello world" keys in a photo (top-hat filter + template matching + acceptance checks).
 
 Usage (from the Python/vision folder, after make_templates.py):
-    python detect_keys.py ../images/calib_photo.jpg   # a saved photo (no robot needed)
+    python detect_keys.py sample_photo.jpg            # a saved photo (no robot needed)
     python detect_keys.py                             # live robot camera (put the robot at the look pose first)
 Live mode: q = quit, s = save the annotated frame.
 """
