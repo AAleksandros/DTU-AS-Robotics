@@ -2,7 +2,6 @@
 
 Run: python read_angles.py   (Ctrl+C to stop)
 """
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # MyRobot.py is one folder up
 import time
 from dynamixel_sdk import PortHandler, PacketHandler
 from MyRobot import MyRobot

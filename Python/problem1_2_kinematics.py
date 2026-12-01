@@ -1,3 +1,8 @@
+"""Problems 1-2: symbolic DH forward kinematics T_4^0 (stylus) and T_5^0 (camera), and every inverse-kinematics
+solution of the 4-joint arm, with a round-trip self-test. Lengths in mm, angles in rad.
+
+Run: python problem1_2_kinematics.py
+"""
 import sympy as sp
 import numpy as np
 
@@ -7,6 +12,7 @@ q1, q2, q3, q4 = sp.symbols("q1 q2 q3 q4")
 
 
 def A(theta, d, a, alpha):
+    """Symbolic DH matrix A_i for joint angle theta [rad], offset d [mm], length a [mm], twist alpha [rad]."""
     ct, st = sp.cos(theta), sp.sin(theta)
     ca, sa = sp.cos(alpha), sp.sin(alpha)
     return sp.Matrix([
@@ -66,6 +72,7 @@ def wrap(a):
 
 # ---------------------------------------------------------------- forward kinematics
 def dh(theta, d, a, alpha):
+    """Numeric DH matrix for theta [rad], d [mm], a [mm], alpha [rad] (4x4 numpy array)."""
     ct, st, ca, sa = np.cos(theta), np.sin(theta), np.cos(alpha), np.sin(alpha)
     return np.array([[ct, -st * ca,  st * sa, a * ct],
                      [st,  ct * ca, -ct * sa, a * st],

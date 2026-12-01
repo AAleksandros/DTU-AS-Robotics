@@ -3,7 +3,6 @@
 The stylus is kept horizontal (pitch = 0). Importing this module gives `qs` (used by Problem 6
 and the lab scripts); running it prints the table.
 """
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # MyRobot.py is one folder up
 import math
 from MyRobot import inverse_kinematics
 

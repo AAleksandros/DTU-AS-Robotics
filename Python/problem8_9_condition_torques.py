@@ -156,6 +156,8 @@ def problem6_trajectory(times: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.n
 
 
 def condition_data(q_values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Condition numbers along a path. q_values: (n, 4) [rad]. Returns raw cond(J), cond of J with
+    position rows scaled by ELL (unitless), and the smallest singular value of the scaled J."""
     raw = np.empty(len(q_values))
     scaled = np.empty(len(q_values))
     sigma_min = np.empty(len(q_values))
@@ -177,6 +179,7 @@ def load_torque(q: np.ndarray) -> np.ndarray:
 
 
 def _nice_ticks(vmin: float, vmax: float, count: int = 5) -> np.ndarray:
+    """About `count` evenly spaced, round tick values covering [vmin, vmax]."""
     if np.isclose(vmin, vmax):
         span = max(1.0, abs(vmin) * 0.1)
         vmin, vmax = vmin - span, vmax + span
@@ -203,6 +206,7 @@ def _draw_panel(
     yticks: np.ndarray | None = None,
     points: list[tuple[np.ndarray, np.ndarray, colors.Color]] | None = None,
 ) -> None:
+    """Draw one line plot (axes, ticks, curves, optional points) into `box` = (x, y, w, h) [pt] of the PDF canvas."""
     x0, y0, width, height = box
     left, right, bottom, top = 48.0, 14.0, 34.0, 28.0
     px0, py0 = x0 + left, y0 + bottom
@@ -223,9 +227,11 @@ def _draw_panel(
     xmin, xmax = float(np.min(x)), float(np.max(x))
 
     def sx(value: np.ndarray | float) -> np.ndarray | float:
+        """Data x -> page x [pt]."""
         return px0 + (np.asarray(value) - xmin) / (xmax - xmin) * pw
 
     def sy(value: np.ndarray | float) -> np.ndarray | float:
+        """Data y -> page y [pt]."""
         return py0 + (np.asarray(value) - ymin) / (ymax - ymin) * ph
 
     c.setFont("Helvetica-Bold", 10)
@@ -288,6 +294,8 @@ def make_condition_figure(
     sampled_raw: np.ndarray,
     sampled_scaled: np.ndarray,
 ) -> None:
+    """Write p8_condition_numbers.pdf: condition number along the exact circle (vs phi [rad])
+    and along the Problem 7 trajectory (vs time [s])."""
     output = ROOT / "p8_condition_numbers.pdf"
     page_size = landscape((720.0, 460.0))
     c = canvas.Canvas(str(output), pagesize=page_size)
@@ -371,6 +379,7 @@ def make_condition_figure(
 
 
 def make_torque_figure(phi: np.ndarray, torques: np.ndarray, sampled_phi: np.ndarray, sampled_torque: np.ndarray) -> None:
+    """Write p9_joint_torques.pdf: joint torques [N mm] from a 1 N load vs phi [rad]."""
     output = ROOT / "p9_joint_torques.pdf"
     page_size = landscape((720.0, 390.0))
     c = canvas.Canvas(str(output), pagesize=page_size)
@@ -426,6 +435,7 @@ def make_torque_figure(phi: np.ndarray, torques: np.ndarray, sampled_phi: np.nda
 
 
 def main() -> None:
+    """Compute the Problem 8 and 9 results, print the report table values and write both PDFs."""
     phi = np.linspace(0.0, 2.0 * np.pi, 7201)
     q_exact = inverse_kinematics(phi)
     exact_raw, exact_scaled, exact_sigma_min = condition_data(q_exact)

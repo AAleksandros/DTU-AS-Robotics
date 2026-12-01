@@ -1,14 +1,13 @@
 """Problem 10: symbolic dynamics and torques along the Problem 6 trajectory.
 
 All dynamic quantities use SI units: metres, kilograms, seconds and radians.
-The trajectory coefficients from problem6.py are stored in degrees and are
+The trajectory coefficients from problem6_quintic_trajectory.py are stored in degrees and are
 converted to radians before evaluation.
 """
 
 from __future__ import annotations
 
 import os
-import sys
 import contextlib
 import io
 from typing import cast
@@ -17,10 +16,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import sympy as sp
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 with contextlib.redirect_stdout(io.StringIO()):
-    from problem6 import T as SEGMENT_TIME
-    from problem6 import coeffs as trajectory_coeffs_deg
+    from problem6_quintic_trajectory import T as SEGMENT_TIME
+    from problem6_quintic_trajectory import coeffs as trajectory_coeffs_deg
 
 
 # Link data from the assignment.
@@ -163,6 +161,7 @@ def evaluate_trajectory(d_fn, c_fn, g_fn) -> tuple[np.ndarray, np.ndarray, np.nd
 
 
 def main() -> None:
+    """Print D(q), C(q, q_dot), g(q), write problem10_torques.csv and plot the joint torques [N m]."""
     d_matrix, coriolis, gravity, q_symbols = build_dynamics()
     print(f"I0 = {I0:.6e} kg m^2")
     print(f"Link masses: {LINK_MASSES} kg")

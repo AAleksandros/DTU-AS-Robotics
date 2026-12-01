@@ -3,11 +3,10 @@
 Each segment and joint gets q(t) = c0 + c1 t + ... + c5 t^5 with the knot position, joint speed
 and zero acceleration at both ends. Prints the coefficients and checks the end conditions.
 """
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # MyRobot.py is one folder up
 import math
 import numpy as np
 from MyRobot import jacobian
-from problem3 import qs
+from problem3_circle_ik import qs
 
 T = 2.0  # segment duration [s]
 knots = [qs[j] for j in (0, 9, 18, 27, 36)]  # joint angles [deg]
