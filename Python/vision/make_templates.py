@@ -1,7 +1,7 @@
-"""Vision step 4a (Problem 11a): cut one template per key from a photo taken at the look pose.
+"""One-time setup for Problem 11a: cut one template per key from a photo taken at the look pose.
 
 Usage (from the Python/vision folder, no robot needed):
-    python make_templates.py ..\\images\\photo_153155.jpg
+    python make_templates.py <photo.jpg>     # a photo taken at the look pose, e.g. ../images/calib_photo.jpg
 
 Click the centre of each key in the order shown (z = undo, Enter = save, q = cancel).
 Saves templates/<letter>.png and templates/boxes.json (crop boxes + where the space bar is relative to D and L).
@@ -30,6 +30,7 @@ BOXES = {"W": (230, 110, 55, 55), "O": (230, 110, 175, 55), "L": (230, 110, 175,
 
 
 def box_for(key):
+    """Crop box (width, height, centre x in crop, centre y in crop) [px] for a key."""
     return BOXES.get(key, DEFAULT_BOX)
 
 
@@ -46,6 +47,7 @@ def click_points(image, labels, window="make_templates"):
     clicks = []
 
     def on_click(event, x, y, flags, param):
+        """Mouse callback: store a left click as the next key centre (u, v) [px]."""
         if event == cv2.EVENT_LBUTTONDOWN and len(clicks) < len(labels):
             clicks.append((x, y))
 
@@ -87,6 +89,7 @@ def cut(gray, u, v, key):
 
 
 def main():
+    """Click the keys in a look-pose photo and save templates/<letter>.png and boxes.json."""
     if len(sys.argv) < 2:
         sys.exit("Usage: python make_templates.py <photo taken at the look pose>")
     photo = cv2.imread(sys.argv[1])

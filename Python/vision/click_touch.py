@@ -1,6 +1,7 @@
-"""Vision step 3 (Problem 11a): click a key in the camera image and the robot touches it.
+"""Pixel -> robot target for Problem 11a: pixel_to_base (homography H) and plan_touch (IK above/on a key).
 
-Tests the chain  pixel -> H -> (x, y) mm -> inverse kinematics -> arm,  without automatic detection yet.
+Run on its own it is a test tool: click a key in the camera image and the arm touches it, which checks the
+chain  pixel -> H -> (x, y) mm -> inverse kinematics -> arm  without template matching.
 
 Usage (from the Python/vision folder, after calibrate_homography.py):
     python click_touch.py
@@ -16,8 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))              # MyRobot.py is one folder up
 from MyRobot import MyRobot, inverse_kinematics           # noqa: E402
-from red_detector import open_camera                      # noqa: E402
-from calibrate_homography import CALIB_FILE, grab_fresh_frame   # noqa: E402
+from calibrate_homography import CALIB_FILE, grab_fresh_frame, open_camera # noqa: E402
 from arm import move_exact, send, wait_until_still   # noqa: E402
 
 # ------------------------------ Settings ---------------------------------------
@@ -33,6 +33,7 @@ def pixel_to_base(u, v, H):
 
 
 def within_limits(q, limits):
+    """True if every joint angle in q [deg] is inside its (lo, hi) limit [deg]."""
     return all(lo <= a <= hi for a, (lo, hi) in zip(q, limits))
 
 
@@ -54,6 +55,7 @@ def wait_for_click(frame):
     click = []
 
     def on_click(event, x, y, flags, param):
+        """Mouse callback: store the clicked pixel (u, v)."""
         if event == cv2.EVENT_LBUTTONDOWN:
             click.append((x, y))
 
@@ -73,6 +75,7 @@ def wait_for_click(frame):
 
 
 def main():
+    """Loop: photo at the look pose, click a key, the arm touches it."""
     calib = np.load(CALIB_FILE)
     H, z_key = calib["H"], float(calib["z_keys"])
     look_pose, camera_index = tuple(calib["look_pose"]), int(calib["camera_index"])

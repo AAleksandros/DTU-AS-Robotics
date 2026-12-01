@@ -1,4 +1,4 @@
-"""Vision step 2 (Problem 11a): calibrate the homography H (image pixel -> robot base x, y in mm).
+"""One-time setup for Problem 11a: calibrate the homography H (image pixel -> robot base x, y in mm).
 
 Usage (from the Python/vision folder, robot powered on, camera plugged in):
     python calibrate_homography.py
@@ -18,11 +18,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))          # MyRobot.py is one folder up
 from MyRobot import MyRobot, forward_kinematics       # noqa: E402
-from red_detector import open_camera                  # noqa: E402
 from arm import set_torque, read_angles, hold_current_position, move_exact   # noqa: E402
 
 # ------------------------------ Settings ---------------------------------------
-CAMERA_INDEX = 1
+CAMERA_INDEX = 1                                      # robot's USB camera (0 is usually the laptop webcam)
+WIDTH, HEIGHT = 1280, 720                             # [px] resolution asked from the camera
 LOOK_POSE = (0.0, 7.6, -70.0, -105.0)                 # [deg] the pose the photo is always taken from
 KEYS = ["W", "T", "O", "X", "B", "M", "space"]                 # reference keys, spread around the "hello world" letters
 MAX_Z_SPREAD = 5.0                                    # [mm] warn if the touched keys are not at the same height
@@ -45,6 +45,18 @@ def measure_keys(robot):
 
 
 # ------------------------------ Part 2: click ----------------------------------
+def open_camera(index):
+    """Open camera `index` at WIDTH x HEIGHT px. Exits if it can't be opened. Returns the cv2.VideoCapture."""
+    # On Windows CAP_DSHOW opens faster and lets us change the resolution
+    cam = cv2.VideoCapture(index, cv2.CAP_DSHOW) if os.name == "nt" else cv2.VideoCapture(index)
+    if not cam.isOpened():
+        sys.exit(f"Could not open camera {index}. Try another CAMERA_INDEX in calibrate_homography.py.")
+    cam.set(cv2.CAP_PROP_FRAME_WIDTH, WIDTH)
+    cam.set(cv2.CAP_PROP_FRAME_HEIGHT, HEIGHT)
+    print(f"Camera {index} opened at {int(cam.get(cv2.CAP_PROP_FRAME_WIDTH))}x{int(cam.get(cv2.CAP_PROP_FRAME_HEIGHT))}")
+    return cam
+
+
 def grab_fresh_frame(cam, discard=15):
     """The camera keeps a few old frames in a buffer; throw them away and return a new one."""
     for _ in range(discard):
@@ -60,6 +72,7 @@ def click_keys(frame):
     clicks = []
 
     def on_click(event, x, y, flags, param):
+        """Mouse callback: store a left click as the next key centre (u, v) [px]."""
         if event == cv2.EVENT_LBUTTONDOWN and len(clicks) < len(KEYS):
             clicks.append((x, y))
 
@@ -98,6 +111,7 @@ def compute_homography(pixels, xy_mm):
 
 
 def main():
+    """Run the three calibration parts and save calib_homography.npz."""
     robot = MyRobot()                                  # connects and moves slowly to straight up
     if not robot.init_status:
         sys.exit("Robot did not start (see 'Initialization error' above).")

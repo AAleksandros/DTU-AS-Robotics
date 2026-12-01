@@ -1,4 +1,4 @@
-"""Small helpers for moving the real arm precisely (used by the vision scripts).
+"""Helpers for moving the real arm precisely (used by the vision scripts): move_exact, wait_until_still, send.
 
 Why: move_j sends the target angles and accepts the move once every motor is within 2 deg. Under load
 (the arm's weight, the cables pulling the base) a motor can stop a few degrees short, always on the same
@@ -13,6 +13,7 @@ STEP_DEG = 0.29               # one AX-12A position step
 
 
 def set_torque(robot, on):
+    """Switch torque on (True) or off (False) for all four joints."""
     for dxl_id in robot.motor_ids:
         robot._write1(dxl_id, robot.ADDR_MX_TORQUE_ENABLE, 1 if on else 0)
 

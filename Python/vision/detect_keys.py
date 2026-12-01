@@ -1,8 +1,8 @@
-"""Vision step 4b (Problem 11a): find the "hello world" keys in a photo with template matching.
+"""Problem 11a: find the "hello world" keys in a photo (top-hat filter + template matching + acceptance checks).
 
 Usage (from the Python/vision folder, after make_templates.py):
-    python detect_keys.py ..\\images\\calib_photo.jpg    # a saved photo (no robot needed)
-    python detect_keys.py                               # live camera 1 (put the robot at the look pose first)
+    python detect_keys.py ../images/calib_photo.jpg   # a saved photo (no robot needed)
+    python detect_keys.py                             # live robot camera (put the robot at the look pose first)
 Live mode: q = quit, s = save the annotated frame.
 """
 import json
@@ -98,6 +98,7 @@ def detect_keys(photo, templates, space_rule):
 
 
 def draw(photo, found, templates):
+    """Copy of the photo with a box, cross and label at every found key, and the missing keys listed."""
     view = photo.copy()
     for key, (u, v) in found.items():
         u, v = int(round(u)), int(round(v))
@@ -113,6 +114,7 @@ def draw(photo, found, templates):
 
 
 def main():
+    """Detect keys in a saved photo (argument) or live from the robot camera."""
     templates, space_rule = load_templates()
     cv2.namedWindow("detect_keys", cv2.WINDOW_NORMAL)
 
@@ -131,7 +133,7 @@ def main():
         cv2.destroyAllWindows()
         return
 
-    from red_detector import open_camera                # live camera
+    from calibrate_homography import open_camera       # live camera
     with open(os.path.join(TEMPLATE_DIR, "..", "calib_homography.npz"), "rb") as f:
         camera_index = int(np.load(f)["camera_index"])
     cam = open_camera(camera_index)

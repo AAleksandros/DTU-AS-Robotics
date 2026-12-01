@@ -18,8 +18,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))              # MyRobot.py is one folder up
 from MyRobot import MyRobot                               # noqa: E402
-from red_detector import open_camera                      # noqa: E402
-from calibrate_homography import CALIB_FILE, grab_fresh_frame   # noqa: E402
+from calibrate_homography import CALIB_FILE, grab_fresh_frame, open_camera # noqa: E402
 from click_touch import pixel_to_base, plan_touch         # noqa: E402
 from arm import move_exact, send, wait_until_still        # noqa: E402
 import click_touch                                        # noqa: E402
@@ -35,6 +34,7 @@ SAVE_DIR = os.path.join(HERE, "..", "images", time.strftime("typing_%H%M%S"))
 
 
 def key_name(char):
+    """Character -> key/template name ('a' -> 'A', ' ' -> 'space')."""
     return "space" if char == " " else char.upper()
 
 
@@ -76,6 +76,7 @@ def preview(cam, templates, space_rule, needed):
 
 
 def press(robot, q_above, q_press):
+    """Press one key: exact move to q_above [deg], press at q_press [deg] for PRESS_TIME_S, back up."""
     q_above_cmd, error = move_exact(robot, q_above)       # really above the key, not "within 2 deg"
     correction = q_above_cmd - np.asarray(q_above)
     print(f"  above the key: correction {np.round(correction, 1)} deg, remaining error {np.round(error, 1)} deg")
@@ -86,6 +87,7 @@ def press(robot, q_above, q_press):
 
 
 def main():
+    """Preview, countdown, then for every character: look pose -> photo -> find key -> press."""
     text = sys.argv[1] if len(sys.argv) > 1 else TEXT
     calib = np.load(CALIB_FILE)
     H, z_key = calib["H"], float(calib["z_keys"])

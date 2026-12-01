@@ -21,8 +21,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))              # MyRobot.py is one folder up
 from MyRobot import MyRobot                               # noqa: E402
-from red_detector import open_camera                      # noqa: E402
-from calibrate_homography import CALIB_FILE, grab_fresh_frame   # noqa: E402
+from calibrate_homography import CALIB_FILE, grab_fresh_frame, open_camera # noqa: E402
 import click_touch                                        # noqa: E402
 from click_touch import pixel_to_base, plan_touch         # noqa: E402
 from arm import move_exact                                # noqa: E402
@@ -34,6 +33,7 @@ SAVE_DIR = os.path.join(HERE, "..", "images", time.strftime("typing_fast2_%H%M%S
 
 
 def main():
+    """Preview, ONE photo, plan all keys, then for every character: look pose -> press."""
     text = sys.argv[1] if len(sys.argv) > 1 else TEXT
     calib = np.load(CALIB_FILE)
     H, z_key = calib["H"], float(calib["z_keys"])
