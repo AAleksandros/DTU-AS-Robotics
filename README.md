@@ -49,7 +49,7 @@ the keys marked (any key closes the window).
 | 4 | stylus Jacobian: `jacobian()` in `MyRobot.py` and the 6x4 version in `problem8_9_condition_torques.py`; camera Jacobian in the report only |
 | 5 | in the report only |
 | 6 | `problem6_quintic_trajectory.py`: quintic polynomials through the 5 knots |
-| 7 | in the report only |
+| 7 | `problem7_actual_path.py`: actual tip path vs. the circle, and the improvement with more knots (writes two PDFs) |
 | 8-9 | `problem8_9_condition_torques.py`: condition number and static joint torques (writes two PDFs) |
 | 10 | `problem10_dynamics.py`: D, C, g and joint torques along the trajectory (writes a CSV and a plot) |
 | 11a | `vision/`, see below |
@@ -96,6 +96,7 @@ Python/
   problem1_2_kinematics.py
   problem3_circle_ik.py
   problem6_quintic_trajectory.py
+  problem7_actual_path.py
   problem8_9_condition_torques.py
   problem10_dynamics.py
   vision/
