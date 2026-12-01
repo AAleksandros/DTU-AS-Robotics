@@ -1,0 +1,6 @@
+numpy
+opencv-python
+dynamixel-sdk
+matplotlib
+sympy
+reportlab
