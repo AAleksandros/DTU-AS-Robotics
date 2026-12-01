@@ -1,77 +1,95 @@
-# MyRobot
+# Robot arm that types "hello world"
 
-Python control code for the 4-DOF Dynamixel (AX-12A) robot arm, plus CAD parts.
+DTU course 34753 Robotics, semester project, group 15.
+Members: Aleksandros Aleksi (s263273), Arne Schäfer (s252870), Manuel Vallina (s263122),
+Zhengang An (s261378).
 
-```
-Python/MyRobot.py            robot class, forward/inverse kinematics, Jacobian
-Python/test_kinematics.py    self-checks for the kinematics in MyRobot.py
-Python/ProjectWork/          one script per assignment problem + lab scripts
-  Part1_Kinematics.py        Problems 1-2 (DH matrices, all IK solutions)
-  problem3.py, problem6.py   Problem 3 (circle configs), Problem 6 (quintic trajectory)
-  problem10.py               Problem 10 (dynamics D, C, g and joint torques; writes problem10_torques.csv)
-  lab_test.py, read_angles.py, trace_circle.py   run on the real arm
-Python/images/               camera test photos
-CAD/                SolidWorks parts (.SLDPRT)
-DynamixelSDK/       ROBOTIS Dynamixel SDK (vendored, v4.0.0)
-```
+A 4-DOF Dynamixel arm with a camera on its last link looks at a keyboard, finds the keys
+"H E L O W R D" and the space bar with template matching, maps their pixels to robot coordinates
+with a homography, and presses them with a stylus using inverse kinematics.
 
-## Setup
+Demo video: https://youtu.be/Xt3GkzKq_tc
+- first part, slow version, `type_hello_world.py`: goes back to the look pose and takes a new photo before every key
+- second part, fast version, `type_hello_world_fast3.py`: one photo at the start, then key after key
 
-Requires Python 3 with `numpy`; Problem 10 also needs `sympy` and `matplotlib`
-(Anaconda already has all three, otherwise `pip install numpy sympy matplotlib`).
+## Hardware
 
-```bash
-git clone https://github.com/AAleksandros/Robotics.git
-cd Robotics/DynamixelSDK/python
-pip install .
-```
+- 4-DOF arm with AX-12A Dynamixel servos (protocol 1.0, 1 Mbaud), USB serial adapter
+- USB camera mounted on link 4
+- Stylus on link 4 that presses the keys
 
-Check it worked:
+## Install
 
 ```bash
-python -c "import dynamixel_sdk; print('ok')"
+pip install -r requirements.txt
 ```
 
-If that fails with `ModuleNotFoundError`, your `pip` and `python` belong to different installs
-(common on macOS with Anaconda). Use `python -m pip install .` instead, and run the robot code
-with that same `python`.
+The serial port is `SERIAL_PORT` at the top of `Python/MyRobot.py` (Windows: `COM7`, set yours from
+Device Manager; Mac/Linux: picked automatically). The camera index is `CAMERA_INDEX` at the top of
+`Python/vision/calibrate_homography.py` and is saved into the calibration file.
 
-## Connecting the robot
+## Usage: Problem 11a
 
-The serial port is `DEVICENAME` in `Python/MyRobot.py`. It picks `"COM5"` on Windows and
-`/dev/tty.usbmodem12301` otherwise. If yours differs, edit that line:
+Run from `Python/vision/` (`read_angles.py` from `Python/`):
 
-| OS      | Port looks like           | Find it with                        |
-|---------|---------------------------|-------------------------------------|
-| Windows | `COM3`                    | Device Manager → Ports (COM & LPT)  |
-| macOS   | `/dev/tty.usbserial-XXXX` | `ls /dev/tty.usbserial*`            |
-| Linux   | `/dev/ttyUSB0`            | `ls /dev/ttyUSB*`                   |
+1. `python ../read_angles.py`: motors off, move the arm by hand until the camera sees the whole
+   keyboard, and note the angles. Put them in `LOOK_POSE` in `calibrate_homography.py`.
+2. `python calibrate_homography.py`: touch 7 keys with the stylus (forward kinematics gives their
+   position), then click the same keys in the photo. Saves `H`, the key height and the look pose
+   to `calib_homography.npz`.
+3. `python make_templates.py ../images/calib_photo.jpg`: click each letter once. Saves one template
+   per letter and the space bar offset to `templates/`.
+4. `python type_hello_world_fast3.py`: place the keyboard until every key is green in the preview,
+   press Enter, then click into a text editor before the countdown ends.
 
-On Linux, you may need `sudo usermod -aG dialout $USER`, then log out and in again.
+Steps 1-3 are already done; their results are in the repo. Redo them only if the key height
+changes (another keyboard or table), the camera moves in its mount, or the robot changes.
 
-Motors 1–4 are the joints and motor 5 is the gripper. The baud rate is 1,000,000 and the
-code uses Dynamixel protocol 1.0.
+Other scripts in `vision/`: `type_hello_world.py` (slow version), `type_hello_world_fast2.py`
+(one photo, but back to the look pose between keys), `detect_keys.py` (detection on a saved photo or
+live), `click_touch.py` (click a key in the image and the arm touches it).
 
-## Running
+## Problem scripts
 
-```bash
-cd Python
-python MyRobot.py
+Run from `Python/`. None of them needs the robot.
+
+| Problem | File |
+|---------|------|
+| 1-2 | `problem1_2_kinematics.py`: DH forward kinematics (stylus and camera), all IK solutions |
+| 3 | `problem3_circle_ik.py`: 37 configurations on the circle |
+| 4 | `MyRobot.py` `jacobian()`; full 6x4 Jacobian in `problem8_9_condition_torques.py` |
+| 5 | in the report (no script) |
+| 6 | `problem6_quintic_trajectory.py`: quintic polynomials through the 5 knots |
+| 7 | reproduced in `problem8_9_condition_torques.py` |
+| 8-9 | `problem8_9_condition_torques.py`: condition number and static joint torques (writes two PDFs) |
+| 10 | `problem10_dynamics.py`: D, C, g and joint torques along the trajectory (writes a CSV and a plot) |
+
+`test_kinematics.py` checks FK/IK/Jacobian in `MyRobot.py` (prints "all kinematics checks passed").
+
+## Folder structure
+
 ```
-
-At the bottom of `MyRobot.py`, Example 1 is active and Example 2 is wrapped in `'''` quotes.
-Swap the quotes to run the other one:
-
-- **Example 1** reads the current joint angles and moves to a single pose.
-- **Example 2** loops through a sequence of poses.
-
-The joint angles are in degrees. The joint limits and motor offsets (`joint_limits`,
-`joint_offsets`) are set in `__init__`, so check them against your robot before running.
-
-The problem scripts can be run from any folder, for example:
-
-```bash
-python ProjectWork/problem6.py
-python ProjectWork/problem10.py
-python test_kinematics.py   # should print "all kinematics checks passed"
+README.md
+requirements.txt
+.gitignore
+Python/
+  MyRobot.py                    servo comms, FK, IK, Jacobian (shared)
+  read_angles.py                read joint angles while moving the arm by hand
+  test_kinematics.py            self-checks for the kinematics
+  problem1_2_kinematics.py
+  problem3_circle_ik.py
+  problem6_quintic_trajectory.py
+  problem8_9_condition_torques.py
+  problem10_dynamics.py
+  vision/
+    calibrate_homography.py     one-time: touch 7 keys + click them -> H, key height
+    make_templates.py           one-time: one template per letter + space bar offset
+    detect_keys.py              top-hat + template matching + acceptance checks
+    click_touch.py              pixel_to_base (H), plan_touch (IK above/press)
+    arm.py                      move_exact, wait_until_still
+    type_hello_world.py         slow version
+    type_hello_world_fast2.py
+    type_hello_world_fast3.py   final fast version
+    calib_homography.npz        saved H, key height, look pose
+    templates/                  letter templates
 ```
