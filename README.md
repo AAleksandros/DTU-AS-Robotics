@@ -51,7 +51,7 @@ the keys marked (any key closes the window).
 | 6 | `problem6_quintic_trajectory.py`: quintic polynomials through the 5 knots |
 | 7 | `problem7_actual_path.py`: actual tip path vs. the circle, and the improvement with more knots (writes two PDFs) |
 | 8-9 | `problem8_9_condition_torques.py`: condition number and static joint torques (writes two PDFs) |
-| 10 | `problem10_dynamics.py`: D, C, g and joint torques along the trajectory (writes a CSV and a plot) |
+| 10 | `problem10_dynamics.py`: D, C, g and joint torques along the trajectory (writes a CSV and shows a plot) |
 | 11a | `vision/`, see below |
 
 ## Run on the robot (Problem 11a)
